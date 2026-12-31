@@ -13,7 +13,16 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3" aria-label="Navegación principal">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">NexoTurno</a>
+                <a class="navbar-brand d-flex align-items-center"
+                    asp-area=""
+                    asp-controller="Home"
+                    asp-action="Index">
+                        <img src="~/images/Logo_NexoTurno.jpeg"
+                            alt="NexoTurno"
+                            width="80"
+                            height="80"
+                            style="object-fit: contain;" />
+                    </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation" aria-controls="main-navigation"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>

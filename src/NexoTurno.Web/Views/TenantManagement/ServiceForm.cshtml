@@ -1,0 +1,18 @@
+@model NexoTurno.Web.Models.TenantAdmin.ServiceFormViewModel
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar servicio" : "Agregar servicio";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form method="post">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert" aria-live="polite"></div>
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control"></textarea><span asp-validation-for="Description" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="CategoryId" class="form-label">Categoría (opcional)</label><select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"><option value="">Sin categoría</option></select><span asp-validation-for="CategoryId" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="Price" class="form-label"></label><input asp-for="Price" class="form-control" inputmode="decimal" /><span asp-validation-for="Price" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="DurationMinutes" class="form-label"></label><input asp-for="DurationMinutes" class="form-control" inputmode="numeric" /><span asp-validation-for="DurationMinutes" class="field-error"></span></div>
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+    <button type="submit" class="btn btn-primary">Guardar</button><a asp-action="Services" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" class="btn btn-secondary">Cancelar</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

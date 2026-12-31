@@ -1,0 +1,52 @@
+@model IReadOnlyList<NexoTurno.Domain.Entities.Customer>
+@{
+    ViewData["Title"] = "Clientes";
+    var page = (int)ViewBag.Page;
+    var totalCount = (int)ViewBag.TotalCount;
+    var pageSize = (int)ViewBag.PageSize;
+}
+
+<h1>Clientes</h1>
+@if (TempData["AdminMessage"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+<p><a class="btn btn-primary" asp-action="CreateCustomer" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Agregar cliente</a></p>
+<form method="get" class="mb-3" role="search">
+    <label for="customer-search">Buscar clientes</label>
+    <div class="input-group">
+        <input id="customer-search" type="search" name="q" value="@ViewBag.Query" class="form-control" />
+        <button class="btn btn-outline-primary" type="submit">Buscar</button>
+    </div>
+</form>
+<p role="status">@totalCount clientes encontrados.</p>
+<div class="table-responsive">
+    <table class="table">
+        <caption>Clientes de este establecimiento</caption>
+        <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>
+        @foreach (var customer in Model)
+        {
+            <tr>
+                <td>@customer.DisplayName</td><td>@customer.Email</td><td>@customer.Phone</td>
+                <td>
+                    <a asp-action="EditCustomer" asp-route-id="@customer.Id" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Editar</a>
+                    <form asp-action="DeleteCustomer" asp-route-id="@customer.Id" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-link" aria-label="Eliminar cliente @customer.DisplayName">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (totalCount > pageSize)
+{
+    <nav aria-label="Paginación de clientes">
+        <ul class="pagination">
+            @if (page > 1) { <li class="page-item"><a class="page-link" asp-action="Customers" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" asp-route-page="@(page - 1)" asp-route-q="@ViewBag.Query">Anterior</a></li> }
+            @if (page * pageSize < totalCount) { <li class="page-item"><a class="page-link" asp-action="Customers" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" asp-route-page="@(page + 1)" asp-route-q="@ViewBag.Query">Siguiente</a></li> }
+        </ul>
+    </nav>
+}
+<a asp-action="Index" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Volver a administración</a>

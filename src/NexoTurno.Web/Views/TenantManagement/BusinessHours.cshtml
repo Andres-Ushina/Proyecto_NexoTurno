@@ -1,0 +1,28 @@
+@model NexoTurno.Web.Models.TenantAdmin.BusinessHoursViewModel
+@{
+    ViewData["Title"] = "Horarios del establecimiento";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("es-EC");
+}
+
+<h1>Horarios del establecimiento</h1>
+@if (TempData["AdminMessage"] is string message) { <div class="alert alert-info" role="status">@message</div> }
+<p>Configura un intervalo continuo por día. Los intervalos divididos se pueden ampliar en una fase posterior.</p>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert" aria-live="polite"></div>
+    <div class="table-responsive"><table class="table">
+        <caption>Horario semanal</caption>
+        <thead><tr><th scope="col">Día</th><th scope="col">Cerrado</th><th scope="col">Abre</th><th scope="col">Cierra</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.Days.Count; i++)
+        {
+            <tr>
+                <th scope="row">@culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)</th>
+                <td><input asp-for="Days[i].DayOfWeek" type="hidden" /><input asp-for="Days[i].IsClosed" class="form-check-input" aria-label="Cerrado @culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)" /></td>
+                <td><input asp-for="Days[i].OpensAt" type="time" class="form-control" aria-label="Hora de apertura @culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)" /></td>
+                <td><input asp-for="Days[i].ClosesAt" type="time" class="form-control" aria-label="Hora de cierre @culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)" /></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <button type="submit" class="btn btn-primary">Guardar horarios</button><a asp-action="Index" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" class="btn btn-secondary">Cancelar</a>
+</form>

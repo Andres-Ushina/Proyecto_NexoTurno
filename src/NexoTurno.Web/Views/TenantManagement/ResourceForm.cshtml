@@ -1,0 +1,17 @@
+@model NexoTurno.Web.Models.TenantAdmin.ResourceFormViewModel
+@using NexoTurno.Domain.Enums
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar recurso" : "Agregar recurso";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form method="post">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert" aria-live="polite"></div>
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="Kind" class="form-label"></label><select asp-for="Kind" asp-items="Html.GetEnumSelectList<ResourceKind>()" class="form-select"><option value="">Selecciona un tipo</option></select><span asp-validation-for="Kind" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control" inputmode="numeric" /><span asp-validation-for="Capacity" class="field-error"></span></div>
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+    <button type="submit" class="btn btn-primary">Guardar</button><a asp-action="Resources" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" class="btn btn-secondary">Cancelar</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

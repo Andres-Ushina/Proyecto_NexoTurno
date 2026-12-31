@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
 using NexoTurno.Infrastructure.Persistence;
+using NexoTurno.Application.Tenancy;
 
 namespace NexoTurno.Web;
 
@@ -25,6 +26,6 @@ public sealed class DesignTimeNexoTurnoDbContextFactory : IDesignTimeDbContextFa
             .UseNpgsql(connectionString)
             .Options;
 
-        return new NexoTurnoDbContext(options);
+        return new NexoTurnoDbContext(options, new TenantContext());
     }
 }

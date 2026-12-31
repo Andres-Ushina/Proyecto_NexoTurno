@@ -1,0 +1,13 @@
+@model IReadOnlyList<NexoTurno.Domain.Entities.Service>
+@{
+    ViewData["Title"] = "Servicios";
+}
+
+<h1>Servicios</h1>
+<p><a class="btn btn-primary" asp-action="CreateService" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Agregar servicio</a></p>
+<div class="table-responsive"><table class="table">
+    <caption>Servicios de este establecimiento</caption>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Categoría</th><th scope="col">Precio</th><th scope="col">Duración</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+    <tbody>@foreach (var service in Model) { <tr><td>@service.Name</td><td>@(service.Category?.Name ?? "Sin categoría")</td><td>@service.Price.ToString("C")</td><td>@service.DurationMinutes min</td><td>@(service.IsActive ? "Activo" : "Inactivo")</td><td><a asp-action="EditService" asp-route-id="@service.Id" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Editar</a></td></tr> }</tbody>
+</table></div>
+<a asp-action="Index" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Volver a administración</a>

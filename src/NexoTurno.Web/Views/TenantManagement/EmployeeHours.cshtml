@@ -1,0 +1,38 @@
+@model NexoTurno.Web.Models.TenantAdmin.EmployeeHoursViewModel
+@{
+    ViewData["Title"] = "Horarios de empleados";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("es-EC");
+}
+
+<h1>Horarios de empleados</h1>
+<form method="get" class="mb-3">
+    <label for="employee-select" class="form-label">Empleado</label>
+    <div class="input-group"><select id="employee-select" name="employeeId" asp-items="ViewBag.Employees" class="form-select"><option value="">Selecciona un empleado</option></select><button type="submit" class="btn btn-outline-primary">Ver horario</button></div>
+</form>
+@if (Model.EmployeeId is null)
+{
+    <p>No hay empleados activos. Registra un empleado antes de configurar sus horarios.</p>
+}
+else
+{
+    <form method="post">
+        <input asp-for="EmployeeId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert" aria-live="polite"></div>
+        <div class="table-responsive"><table class="table">
+            <caption>Disponibilidad semanal del empleado</caption>
+            <thead><tr><th scope="col">Día</th><th scope="col">Trabaja</th><th scope="col">Empieza</th><th scope="col">Termina</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < Model.Days.Count; i++)
+            {
+                <tr>
+                    <th scope="row">@culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)</th>
+                    <td><input asp-for="Days[i].DayOfWeek" type="hidden" /><input asp-for="Days[i].IsWorking" class="form-check-input" aria-label="Trabaja @culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)" /></td>
+                    <td><input asp-for="Days[i].StartsAt" type="time" class="form-control" aria-label="Inicio @culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)" /></td>
+                    <td><input asp-for="Days[i].EndsAt" type="time" class="form-control" aria-label="Fin @culture.DateTimeFormat.GetDayName(Model.Days[i].DayOfWeek)" /></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+        <button type="submit" class="btn btn-primary">Guardar horario</button><a asp-action="Employees" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" class="btn btn-secondary">Volver a empleados</a>
+    </form>
+}

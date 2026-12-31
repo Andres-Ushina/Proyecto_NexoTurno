@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Panel del establecimiento";
+    var administrationUrl = ViewData["AdministrationUrl"] as string;
+}
+
+<h1>Panel del establecimiento</h1>
+<p>Establecimiento: <strong>@ViewData["TenantSlug"]</strong></p>
+<p>Acceso actual: <strong>@ViewData["MembershipRole"]</strong></p>
+@if (ViewData["CanManage"] is true)
+{
+    <a class="btn btn-primary" href="@administrationUrl">Administrar establecimiento</a>
+}
+<p class="mt-3"><a asp-controller="Dashboard" asp-action="Index">Volver a mis establecimientos</a></p>

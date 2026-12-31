@@ -6,6 +6,7 @@ public sealed class Employee
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
+    public string? UserId { get; set; }
 
     [Required, MaxLength(160)]
     public string FullName { get; set; } = string.Empty;

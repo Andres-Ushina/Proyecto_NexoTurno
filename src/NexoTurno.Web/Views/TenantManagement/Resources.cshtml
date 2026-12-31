@@ -1,0 +1,13 @@
+@model IReadOnlyList<NexoTurno.Domain.Entities.Resource>
+@{
+    ViewData["Title"] = "Recursos";
+}
+
+<h1>Recursos reservables</h1>
+<p><a class="btn btn-primary" asp-action="CreateResource" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Agregar recurso</a></p>
+<div class="table-responsive"><table class="table">
+    <caption>Recursos de este establecimiento</caption>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Capacidad</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+    <tbody>@foreach (var resource in Model) { <tr><td>@resource.Name</td><td>@resource.Kind</td><td>@resource.Capacity</td><td>@(resource.IsActive ? "Activo" : "Inactivo")</td><td><a asp-action="EditResource" asp-route-id="@resource.Id" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Editar</a><form asp-action="ToggleResource" asp-route-id="@resource.Id" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" method="post" class="d-inline"><button type="submit" class="btn btn-link">@(resource.IsActive ? "Desactivar" : "Activar")</button></form></td></tr> }</tbody>
+</table></div>
+<a asp-action="Index" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Volver a administración</a>

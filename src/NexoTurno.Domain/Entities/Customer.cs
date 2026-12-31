@@ -6,6 +6,7 @@ public sealed class Customer
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
+    public string? UserId { get; set; }
 
     [Required, MaxLength(160)]
     public string DisplayName { get; set; } = string.Empty;

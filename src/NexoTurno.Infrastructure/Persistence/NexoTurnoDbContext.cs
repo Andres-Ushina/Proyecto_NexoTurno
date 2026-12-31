@@ -1,15 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using NexoTurno.Application.Tenancy;
 using NexoTurno.Domain.Entities;
 using NexoTurno.Domain.Enums;
 using NexoTurno.Infrastructure.Identity;
 
 namespace NexoTurno.Infrastructure.Persistence;
 
-public sealed class NexoTurnoDbContext(DbContextOptions<NexoTurnoDbContext> options)
+public sealed class NexoTurnoDbContext(
+    DbContextOptions<NexoTurnoDbContext> options,
+    ITenantContext tenantContext)
     : IdentityDbContext<ApplicationUser, IdentityRole, string>(options)
 {
+    private readonly ITenantContext _tenantContext = tenantContext;
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
@@ -37,6 +41,40 @@ public sealed class NexoTurnoDbContext(DbContextOptions<NexoTurnoDbContext> opti
         ConfigureEmployeeWorkingHour(modelBuilder);
         ConfigureBooking(modelBuilder);
         ConfigureTenantMembership(modelBuilder);
+
+        modelBuilder.Entity<Tenant>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.Id == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<Customer>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<ServiceCategory>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<Service>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<Employee>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<EmployeeService>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<Resource>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<TenantBusinessHour>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<EmployeeWorkingHour>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<Booking>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
+        modelBuilder.Entity<TenantMembership>().HasQueryFilter(x =>
+            (!_tenantContext.TenantId.HasValue && _tenantContext.IsPlatformAdmin) ||
+            (_tenantContext.TenantId.HasValue && x.TenantId == _tenantContext.TenantId.Value));
     }
 
     private static void ConfigureTenant(ModelBuilder modelBuilder)
@@ -46,6 +84,10 @@ public sealed class NexoTurnoDbContext(DbContextOptions<NexoTurnoDbContext> opti
         entity.HasKey(x => x.Id);
         entity.Property(x => x.Name).IsRequired().HasMaxLength(160);
         entity.Property(x => x.Slug).IsRequired().HasMaxLength(80);
+        entity.Property(x => x.BusinessType).HasConversion<string>().HasMaxLength(32)
+            .HasDefaultValue(TenantBusinessType.Other);
+        entity.Property(x => x.ContactEmail).HasMaxLength(320);
+        entity.Property(x => x.ContactPhone).HasMaxLength(40);
         entity.Property(x => x.TimeZoneId).IsRequired().HasMaxLength(100);
         entity.HasIndex(x => x.Slug).IsUnique();
     }
@@ -60,6 +102,11 @@ public sealed class NexoTurnoDbContext(DbContextOptions<NexoTurnoDbContext> opti
         entity.Property(x => x.Email).HasMaxLength(320);
         entity.Property(x => x.Phone).HasMaxLength(40);
         entity.HasIndex(x => new { x.TenantId, x.DisplayName });
+        entity.HasIndex(x => x.UserId);
+        entity.HasIndex(x => new { x.TenantId, x.UserId }).IsUnique()
+            .HasFilter("\"UserId\" IS NOT NULL");
+        entity.HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.SetNull);
         entity.HasOne(x => x.Tenant).WithMany(x => x.Customers)
             .HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
@@ -107,6 +154,11 @@ public sealed class NexoTurnoDbContext(DbContextOptions<NexoTurnoDbContext> opti
         entity.Property(x => x.FullName).IsRequired().HasMaxLength(160);
         entity.Property(x => x.Email).HasMaxLength(320);
         entity.HasIndex(x => new { x.TenantId, x.FullName });
+        entity.HasIndex(x => x.UserId);
+        entity.HasIndex(x => new { x.TenantId, x.UserId }).IsUnique()
+            .HasFilter("\"UserId\" IS NOT NULL");
+        entity.HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.SetNull);
         entity.HasOne(x => x.Tenant).WithMany(x => x.Employees)
             .HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
@@ -152,7 +204,7 @@ public sealed class NexoTurnoDbContext(DbContextOptions<NexoTurnoDbContext> opti
                 "(\"IsClosed\" = FALSE AND \"OpensAt\" IS NOT NULL AND \"ClosesAt\" IS NOT NULL AND \"OpensAt\" < \"ClosesAt\")"));
         entity.HasKey(x => x.Id);
         entity.Property(x => x.DayOfWeek).HasConversion<short>();
-        entity.HasIndex(x => new { x.TenantId, x.DayOfWeek, x.OpensAt }).IsUnique();
+        entity.HasIndex(x => new { x.TenantId, x.DayOfWeek }).IsUnique();
         entity.HasOne(x => x.Tenant).WithMany(x => x.BusinessHours)
             .HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
     }
@@ -165,7 +217,7 @@ public sealed class NexoTurnoDbContext(DbContextOptions<NexoTurnoDbContext> opti
         entity.HasKey(x => x.Id);
         entity.HasAlternateKey(x => new { x.TenantId, x.Id });
         entity.Property(x => x.DayOfWeek).HasConversion<short>();
-        entity.HasIndex(x => new { x.TenantId, x.EmployeeId, x.DayOfWeek, x.StartsAt });
+        entity.HasIndex(x => new { x.TenantId, x.EmployeeId, x.DayOfWeek }).IsUnique();
         entity.HasOne(x => x.Tenant).WithMany(x => x.EmployeeWorkingHours)
             .HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne(x => x.Employee).WithMany(x => x.WorkingHours)

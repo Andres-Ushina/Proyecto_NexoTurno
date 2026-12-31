@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Administración del establecimiento";
+}
+
+<section aria-labelledby="page-title">
+    <h1 id="page-title">Administrar @ViewData["TenantName"]</h1>
+    @if (TempData["AdminMessage"] is string message)
+    {
+        <div class="alert alert-info" role="status">@message</div>
+    }
+    <p>Las opciones disponibles se limitan a este establecimiento.</p>
+    <nav aria-label="Módulos del establecimiento">
+        <ul>
+            <li><a asp-action="Customers" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Clientes</a></li>
+            <li><a asp-action="Categories" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Categorías de servicios</a></li>
+            <li><a asp-action="Services" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Servicios</a></li>
+            <li><a asp-action="Employees" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Empleados</a></li>
+            <li><a asp-action="Resources" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Recursos</a></li>
+            <li><a asp-action="BusinessHours" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Horarios del establecimiento</a></li>
+            <li><a asp-action="EmployeeHours" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]">Horarios de empleados</a></li>
+        </ul>
+    </nav>
+</section>

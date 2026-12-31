@@ -1,9 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Authorization;
+using NexoTurno.Application.Tenancy;
+using NexoTurno.Web.Authorization;
+using NexoTurno.Domain.Enums;
 using NexoTurno.Application.Identity;
 using NexoTurno.Infrastructure.Identity;
 using NexoTurno.Infrastructure.Persistence;
+using NexoTurno.Web.Middleware;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +20,11 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "PostgreSQL connection string is missing. Configure ConnectionStrings:Postgres in user secrets or environment variables.");
 }
 
+builder.Services.AddScoped<TenantContext>();
+builder.Services.AddScoped<ITenantContext>(services => services.GetRequiredService<TenantContext>());
+builder.Services.AddScoped<ITenantContextInitializer>(services => services.GetRequiredService<TenantContext>());
 builder.Services.AddDbContext<NexoTurnoDbContext>(options => options.UseNpgsql(connectionString));
+
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
@@ -48,8 +57,19 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/cuenta/acceso-denegado";
 });
 
+builder.Services.AddScoped<IAuthorizationHandler, TenantRoleAuthorizationHandler>();
 builder.Services.AddAuthorization(options =>
-    options.AddPolicy("PlatformAdministrator", policy => policy.RequireRole("PlatformAdmin")));
+{
+    options.AddPolicy("PlatformAdministrator", policy => policy.RequireRole("PlatformAdmin"));
+    options.AddPolicy("TenantMember", policy => policy.AddRequirements(
+        new TenantRoleRequirement(Enum.GetValues<TenantMembershipRole>())));
+    options.AddPolicy("TenantOwner", policy => policy.AddRequirements(
+        new TenantRoleRequirement([TenantMembershipRole.Owner])));
+    options.AddPolicy("TenantAdministrator", policy => policy.AddRequirements(
+        new TenantRoleRequirement([TenantMembershipRole.Owner, TenantMembershipRole.Administrator])));
+    options.AddPolicy("TenantStaff", policy => policy.AddRequirements(
+        new TenantRoleRequirement([TenantMembershipRole.Owner, TenantMembershipRole.Administrator, TenantMembershipRole.Staff])));
+});
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -83,6 +103,7 @@ app.UseRouting();
 
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets();

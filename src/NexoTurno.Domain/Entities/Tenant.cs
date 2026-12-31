@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using NexoTurno.Domain.Enums;
 
 namespace NexoTurno.Domain.Entities;
 
@@ -11,6 +12,14 @@ public sealed class Tenant
 
     [Required, MaxLength(80)]
     public string Slug { get; set; } = string.Empty;
+
+    public TenantBusinessType BusinessType { get; set; } = TenantBusinessType.Other;
+
+    [EmailAddress, MaxLength(320)]
+    public string? ContactEmail { get; set; }
+
+    [Phone, MaxLength(40)]
+    public string? ContactPhone { get; set; }
 
     [Required, MaxLength(100)]
     public string TimeZoneId { get; set; } = "Etc/UTC";

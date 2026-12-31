@@ -53,8 +53,10 @@ Abre la URL local que indique ASP.NET Core. La aplicación requiere `ConnectionS
 - Registro e inicio de sesión usan correo, mensajes genéricos ante credenciales inválidas, bloqueo temporal tras cinco intentos fallidos y contraseñas de al menos 12 caracteres.
 - Las rutas públicas de cuenta tienen un límite de 12 solicitudes por minuto y dirección IP.
 - El rol global `PlatformAdmin` se crea al arrancar. Para asignarlo a una cuenta, registra primero al usuario y configura `Identity:BootstrapAdminEmail` en User Secrets con ese correo; luego reinicia la aplicación. Quita esa configuración después de asignar el rol.
-- `TenantMembership` guarda roles por establecimiento (`Owner`, `Administrator`, `Staff`, `Viewer`). La resolución y aplicación de esos permisos en cada solicitud se implementará en la Fase 4.
-- Las rutas de panel requieren una sesión; la ruta de administración requiere `PlatformAdmin`.
+- `TenantMembership` guarda roles por establecimiento (`Owner`, `Administrator`, `Staff`, `Viewer`) asociados a una única cuenta global de Identity.
+- La ruta `/establecimientos/{tenantSlug}/panel` resuelve el establecimiento activo y requiere una membresía válida; `PlatformAdmin` puede acceder a cualquier tenant activo.
+- EF Core aplica filtros globales a las entidades de tenant. Las operaciones de escritura futuras también deberán comprobar explícitamente la pertenencia del recurso antes de modificarlo o eliminarlo.
+- El middleware de tenant corre después de routing y autenticación y antes de autorización. No se usa el slug como prueba de autorización.
 - Cerrar sesión usa POST con antifalsificación. Los formularios de cuenta incluyen etiquetas, validación asociada a campos y avisos accesibles.
 
 ### Recuperar contraseña
@@ -66,12 +68,18 @@ El flujo genera un token de un solo uso y envía un enlace por SMTP. Configura `
 - `Tenant` representa el establecimiento y límite de aislamiento.
 - `Customer`, `ServiceCategory`, `Service`, `Employee`, `Resource`, horarios y `Booking` pertenecen a un tenant.
 - `EmployeeService` representa la relación muchos a muchos entre empleados y servicios.
+- El propietario autenticado puede registrar establecimientos en `/establecimientos/registrar`; el servidor crea una membresía `Owner` para la cuenta global y genera un slug único.
+- La administración del establecimiento se organiza en `/establecimientos/{tenantSlug}/gestion`, protegida por la política `TenantAdministrator`.
+- El panel personal enumera todos los establecimientos activos asociados a la cuenta autenticada; cada acceso conserva su slug de tenant.
+- Clientes usan búsqueda y paginación; servicios pueden asociarse a una categoría; empleados pueden asociarse a servicios; recursos pueden activarse o desactivarse.
+- La primera configuración de horarios admite un intervalo continuo por día para el establecimiento y por empleado. Índices únicos evitan guardar más de uno por día.
+- `Customer.UserId` y `Employee.UserId` son vínculos opcionales a la cuenta global. Los índices únicos por tenant permiten a una misma cuenta ser cliente en varios establecimientos y empleado en otro.
 - Las claves foráneas compuestas validan que los registros relacionados compartan el mismo tenant.
 - Reservas conservan su precio acordado y tienen índices por tenant, fecha, estado y relaciones principales.
-- La autorización, los filtros globales de tenant y las reglas contra reservas solapadas se implementan en fases posteriores.
+- La modalidad inicial de reserva sigue siendo un intervalo de fecha y hora; modelos de estadía hotelera u otras modalidades quedan para una fase posterior.
 
 Las preferencias de accesibilidad se asociarán al usuario en una fase posterior.
 
 ## Estado
 
-Fase 3: Identity, roles, membresías por tenant y pantallas de cuenta implementados. Las migraciones están aplicadas a la base local. La entrega real de correos de recuperación queda pendiente de configuración SMTP.
+Fase 5 (módulos administrativos): alta de establecimientos y administración inicial de clientes, categorías, servicios, empleados, recursos y horarios implementadas. Las migraciones `AddTenantBusinessDetails` y `EnforceOneScheduleIntervalPerDay` están aplicadas a la base local. El catálogo público, el flujo de reservas, horarios especiales, reportes, MongoDB y Docker siguen pendientes. La entrega real de correos de recuperación requiere configuración SMTP.

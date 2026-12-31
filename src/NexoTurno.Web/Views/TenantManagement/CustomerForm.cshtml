@@ -1,0 +1,16 @@
+@model NexoTurno.Web.Models.TenantAdmin.CustomerFormViewModel
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Editar cliente" : "Agregar cliente";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form method="post">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert" aria-live="polite"></div>
+    <div class="mb-3"><label asp-for="DisplayName" class="form-label"></label><input asp-for="DisplayName" class="form-control" autocomplete="name" /><span asp-validation-for="DisplayName" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" /><span asp-validation-for="Email" class="field-error"></span></div>
+    <div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" autocomplete="tel" inputmode="tel" /><span asp-validation-for="Phone" class="field-error"></span></div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Customers" asp-route-tenantSlug="@ViewContext.RouteData.Values["tenantSlug"]" class="btn btn-secondary">Cancelar</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

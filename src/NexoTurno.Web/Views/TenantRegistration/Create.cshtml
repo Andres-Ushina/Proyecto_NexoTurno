@@ -1,0 +1,53 @@
+@model NexoTurno.Web.Models.Tenants.CreateTenantViewModel
+@using NexoTurno.Domain.Enums
+@{
+    ViewData["Title"] = "Registrar establecimiento";
+}
+
+<section class="auth-panel" aria-labelledby="page-title">
+    <h1 id="page-title">Registrar establecimiento</h1>
+    <p>El establecimiento quedará asociado a tu cuenta y tendrás el rol de propietario.</p>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert" aria-live="polite"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" autocomplete="organization" aria-describedby="name-error" />
+            <span asp-validation-for="Name" id="name-error" class="field-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BusinessType" class="form-label"></label>
+            <select asp-for="BusinessType" asp-items="Html.GetEnumSelectList<TenantBusinessType>()" class="form-select" aria-describedby="business-type-error">
+                <option value="">Selecciona un tipo</option>
+            </select>
+            <span asp-validation-for="BusinessType" id="business-type-error" class="field-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ContactEmail" class="form-label"></label>
+            <input asp-for="ContactEmail" class="form-control" autocomplete="email" inputmode="email" aria-describedby="contact-email-error" />
+            <span asp-validation-for="ContactEmail" id="contact-email-error" class="field-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ContactPhone" class="form-label"></label>
+            <input asp-for="ContactPhone" class="form-control" autocomplete="tel" inputmode="tel" aria-describedby="contact-phone-error" />
+            <span asp-validation-for="ContactPhone" id="contact-phone-error" class="field-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="TimeZoneId" class="form-label"></label>
+            <input asp-for="TimeZoneId" class="form-control" aria-describedby="time-zone-help time-zone-error" />
+            <div id="time-zone-help" class="form-text">Ejemplo: America/Guayaquil.</div>
+            <span asp-validation-for="TimeZoneId" id="time-zone-error" class="field-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Crear establecimiento</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
